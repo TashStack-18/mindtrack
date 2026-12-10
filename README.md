@@ -2,6 +2,14 @@
 
 **A private, explainable mood journal.** Record how you feel, write what happened, and see the patterns in your own entries, with the reason behind every insight.
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-141414.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-3.11%2B-141414)
+![Flask](https://img.shields.io/badge/flask-3.0-141414)
+
+**Live demo:** <https://mindtrack-beige.vercel.app>
+
+![MindTrack landing page](docs/screenshots/landing.png)
+
 > MindTrack is a self-reflection and journaling tool. It is **not** a medical device, does not diagnose, and is not a substitute for professional care or crisis support.
 
 ## What it does
@@ -15,6 +23,26 @@
 | **Reflection prompts** | CBT-inspired prompts based on your recent entries. |
 | **Mindy** | A rule-based reflection companion with no external AI service. |
 | **Counselor report** | A PDF summary you choose to generate and share. Nothing is sent automatically. |
+
+## Screenshots
+
+All screenshots use sample data.
+
+| Dashboard | Insights |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Insights](docs/screenshots/insights.png) |
+| **Journal history** | **New entry** |
+| ![Journal history](docs/screenshots/journal-history.png) | ![New entry](docs/screenshots/journal-create.png) |
+
+**Reports**
+
+![Reports](docs/screenshots/reports.png)
+
+**Mobile**
+
+| Landing | Dashboard |
+|---|---|
+| <img src="docs/screenshots/landing-mobile.png" width="300" alt="Landing on mobile"> | <img src="docs/screenshots/dashboard-mobile.png" width="300" alt="Dashboard on mobile"> |
 
 ## Tech stack
 
@@ -119,4 +147,4 @@ Key environment variables:
 
 ## License
 
-No license has been chosen yet. Add one before accepting outside contributions.
+Released under the [MIT License](LICENSE).
