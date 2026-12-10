@@ -12,4 +12,3 @@ venv/
 *.sqlite3
 .firebase/
 .vercel
-.env*
