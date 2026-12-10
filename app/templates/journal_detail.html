@@ -1,113 +1,72 @@
 {% extends 'base.html' %}
-{% from 'macros/mood.html' import render_mood %}
+{% from 'macros/mood.html' import line_face %}
 
 {% block title %}{{ entry.title }} - MindTrack{% endblock %}
 
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/journal_insights.css') }}">
+{% endblock %}
+
 {% block content %}
-<!-- Mood Colored Header Band -->
-<div style="background: var(--mood-{{ entry.mood_score }}-soft); width: 100%; height: 350px; position: absolute; top: 0; left: 0; z-index: -1;"></div>
+<div class="mt-page is-narrow">
+    <a class="mt-back" href="{{ url_for('journal.history') }}">{{ render_icon("back", 18) }} Back to your story</a>
 
-<div class="container page-enter" style="max-width: 800px; padding-top: 3rem; padding-bottom: 6rem; position: relative; z-index: 1;">
-    <div style="margin-bottom: 2rem;">
-        <a href="{{ url_for('journal.history') }}" style="display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-main); font-weight: 600; text-decoration: none; transition: opacity 0.2s; opacity: 0.8;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-            </svg>
-            Back to your story
-        </a>
-    </div>
+    {% include "partials/flashes.html" %}
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            {% for category, message in messages %}
-                <div class="alert alert-{{ category }}" style="padding: 1rem; margin-bottom: 1rem; border-radius: 12px; text-align: center; font-weight: 600;">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
-
-    <div class="journal-detail-card" style="background: var(--surface-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: 3rem;">
-        
-        <div style="text-align: center; margin-bottom: 3rem;">
-            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">{{ entry.created_at.strftime('%A, %B %d, %Y') }}</p>
-            
-            <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--text-main); margin-bottom: 2rem; line-height: 1.2;">{{ entry.title }}</h1>
-            
-            <div style="display: inline-flex; flex-direction: column; align-items: center; gap: 0.8rem;">
-                {{ render_mood(entry.mood_score, size=64) }}
-                <span style="color: var(--text-main); font-weight: 700; font-size: 1.1rem;">{{ entry.mood_label }}</span>
+    <article class="mt-card dt-card">
+        <header class="dt-head" style="--fill: var(--mood-{{ entry.mood_score }})">
+            <h1>{{ entry.title }}</h1>
+            <div class="dt-meta">
+                <span class="dt-mood">{{ line_face(entry.mood_score, 36) }}{{ entry.mood_label }}</span>
+                <time datetime="{{ entry.created_at.isoformat() }}">{{ entry.created_at.strftime('%A, %B %d, %Y') }}</time>
             </div>
-        </div>
+        </header>
 
-        <div style="font-size: 1.25rem; line-height: 1.9; color: var(--text-main); font-family: var(--font-display); font-weight: 500; margin-bottom: 4rem; white-space: pre-wrap; opacity: 0.9;">{{ decrypted_content }}</div>
+        <div class="dt-body">
+            <div class="dt-text">{{ decrypted_content }}</div>
 
-        <!-- Meta Layer (Feelings & Tags) -->
-        <div style="margin-bottom: 4rem; text-align: center;">
-            <div style="display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center;">
-                {% if entry.feelings %}
-                    {% for f in entry.feelings %}
-                        <span style="color: var(--text-main); padding: 0.5rem 1.2rem; border-radius: var(--radius-pill); font-weight: 700; font-size: 0.95rem; background-color: var(--surface-alt); border: 1px solid var(--border-color);">{{ f }}</span>
-                    {% endfor %}
+            {% if entry.feelings or entry.tags or entry.detected_themes %}
+            <div class="mt-tags">
+                {% for f in entry.feelings or [] %}<span class="mt-tag mt-tag-soft">{{ f|capitalize }}</span>{% endfor %}
+                {% for tag in entry.tags %}<span class="mt-tag">{{ tag.name }}</span>{% endfor %}
+                {% for theme in entry.detected_themes %}<span class="mt-tag mt-tag-theme">{{ render_icon("tag", 12) }}{{ theme.theme_name }}</span>{% endfor %}
+            </div>
+            {% endif %}
+
+            {% if entry.reflections and entry.reflections|length > 0 %}
+                {% set ref = entry.reflections[0] %}
+                {% if ref.response_encrypted %}
+                <section class="dt-reflection" aria-label="Reflection">
+                    <h2>{{ render_icon("sparkles", 18) }} Reflection</h2>
+                    <blockquote>{{ ref.prompt }}</blockquote>
+                    <p>{{ decrypted_reflection if decrypted_reflection else '[Encrypted Content]' }}</p>
+                </section>
                 {% endif %}
-                
-                {% for tag in entry.tags %}
-                <span style="color: var(--text-main); padding: 0.5rem 1.2rem; border-radius: var(--radius-pill); font-weight: 600; font-size: 0.95rem; background-color: var(--bg-color);">{{ tag.name }}</span>
-                {% endfor %}
-                
-                {% for theme in entry.detected_themes %}
-                <span style="color: var(--primary); padding: 0.5rem 1.2rem; border-radius: var(--radius-pill); font-weight: 700; font-size: 0.95rem; background-color: var(--primary-light);">★ {{ theme.theme_name }}</span>
-                {% endfor %}
+            {% endif %}
+
+            <div class="dt-actions">
+                <a href="{{ url_for('journal.edit', id=entry.id) }}" class="mt-btn mt-btn-ghost">{{ render_icon("pen", 18) }} Edit</a>
+                {% if not entry.reflections or entry.reflections|length == 0 or not entry.reflections[0].response_encrypted %}
+                <a href="{{ url_for('journal.reflect', id=entry.id) }}" class="mt-btn mt-btn-primary">{{ render_icon("sparkles", 18) }} Reflect on this</a>
+                {% endif %}
+                <form action="{{ url_for('journal.delete', id=entry.id) }}" method="post" onsubmit="return confirm('Are you sure you want to let this thought go? It cannot be undone.');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <button type="submit" class="mt-btn mt-btn-danger">Discard</button>
+                </form>
             </div>
         </div>
+    </article>
 
-        {% if entry.reflections and entry.reflections|length > 0 %}
-            {% set ref = entry.reflections[0] %}
-            {% if ref.response_encrypted %}
-                <div style="background: var(--primary-light); padding: 3rem; border-radius: var(--radius-lg); margin-bottom: 3rem;">
-                    <p style="color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; font-size: 0.9rem; margin-bottom: 1.5rem;">Reflection</p>
-                    <p style="color: var(--primary); margin-bottom: 1.5rem; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.01em;">"{{ ref.prompt }}"</p>
-                    <div style="background: var(--surface-color); padding: 1.5rem; border-radius: var(--radius-md);">
-                        <p style="color: var(--text-main); font-weight: 500; font-size: 1.1rem; line-height: 1.8; white-space: pre-wrap; margin: 0;">{{ decrypted_reflection if decrypted_reflection else '[Encrypted Content]' }}</p>
-                    </div>
-                </div>
-            {% endif %}
-        {% endif %}
-
-        <div style="display: flex; gap: 1rem; justify-content: center; align-items: center; padding-top: 2rem; border-top: 1px solid var(--border-color); flex-wrap: wrap;">
-            <a href="{{ url_for('journal.edit', id=entry.id) }}" class="btn btn-outline" style="border-radius: var(--radius-pill);">Edit</a>
-            {% if not entry.reflections or entry.reflections|length == 0 or not entry.reflections[0].response_encrypted %}
-            <a href="{{ url_for('journal.reflect', id=entry.id) }}" class="btn btn-primary" style="font-weight: 700; padding: 0.8rem 2rem; border-radius: var(--radius-pill); box-shadow: var(--shadow-floating);">✨ Reflect on this</a>
-            {% endif %}
-            <form action="{{ url_for('journal.delete', id=entry.id) }}" method="post" onsubmit="return confirm('Are you sure you want to let this thought go? It cannot be undone.');">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                <button type="submit" class="btn" style="background: transparent; color: var(--text-muted); font-size: 0.95rem; font-weight: 600; padding: 0.8rem; text-decoration: underline;">Discard</button>
-            </form>
-        </div>
-    </div>
-    
-    <div style="margin-top: 3rem; text-align: center;">
-        <details style="cursor: pointer; display: inline-block;">
-            <summary style="color: var(--text-muted); font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; outline: none; margin-bottom: 1rem;">View Text Analysis</summary>
-            <div style="padding: 2rem; background-color: var(--surface-color); border-radius: var(--radius-lg); margin-top: 1rem; text-align: left; box-shadow: var(--shadow-sm);">
-                <p style="color: var(--text-main); font-weight: 500; margin-bottom: 1.5rem; font-size: 1rem; text-align: center;">
-                    Language detected as <span style="font-weight: 800; color: var(--primary);">{{ entry.sentiment_label|lower }}</span>
-                </p>
-                
-                {% set polarity_pct = ((entry.sentiment_polarity or 0) + 1) * 50 %}
-                <div style="max-width: 300px; margin: 0 auto;">
-                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">
-                        <span>Negative</span>
-                        <span>Positive</span>
-                    </div>
-                    <div style="width: 100%; height: 12px; background-color: var(--bg-color); border-radius: 6px; overflow: hidden; position: relative;">
-                        <div style="position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background-color: var(--border-color); z-index: 2;"></div>
-                        <div style="height: 100%; width: {{ polarity_pct }}%; background: linear-gradient(90deg, #A89CB8, var(--primary)); border-radius: 6px;"></div>
-                    </div>
-                </div>
+    <details class="dt-analysis">
+        <summary>View text analysis</summary>
+        <div class="mt-card">
+            <p>Language detected as <strong>{{ entry.sentiment_label|lower }}</strong></p>
+            {% set polarity_pct = ((entry.sentiment_polarity or 0) + 1) * 50 %}
+            <div>
+                <div class="dt-scale"><span>Negative</span><span>Positive</span></div>
+                <div class="dt-meter" role="img" aria-label="Sentiment {{ polarity_pct|round|int }} out of 100"><span style="width: {{ polarity_pct }}%"></span></div>
             </div>
-        </details>
-    </div>
+        </div>
+    </details>
 </div>
 {% endblock %}
