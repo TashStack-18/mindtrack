@@ -7,6 +7,9 @@
     <meta name="mt-tz" content="{{ session.get('tz_offset', '') }}">
     <script>document.documentElement.classList.add("js");</script>
     <title>{% block title %}MindTrack | Calm, Privacy-First Mood Journal{% endblock %}</title>
+    <meta name="theme-color" content="#E4DAFF">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for("static", filename="css/style.css") }}">
@@ -45,7 +48,7 @@
             </nav>
             <div class="sidebar-affirmation" aria-hidden="true">
                 <svg viewBox="0 0 80 108"><path d="M38 104C36 74 38 43 57 11M38 77C21 67 18 53 18 39c13 6 19 18 20 38ZM43 57c0-16 7-28 22-35 0 15-5 27-22 35ZM50 35c-1-10 3-19 13-26 2 11-2 20-13 26Z" /></svg>
-                <p>Small steps<br />make big<br />changes <span>♡</span></p>
+                <p>Small steps<br />make big<br />changes</p>
             </div>
         </aside>
 
