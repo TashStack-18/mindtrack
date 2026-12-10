@@ -3,22 +3,23 @@
 {% block title %}Log In - MindTrack{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: center; align-items: center; min-height: 70vh;">
-    <div class="card" style="width: 100%; max-width: 440px; padding: 2.5rem 2rem;">
-        <div style="text-align: center; margin-bottom: 2rem;">
-            <div style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; background-color: var(--accent-light); color: var(--accent); border-radius: 12px; margin-bottom: 1rem;">
-                <i data-lucide="log-in" style="width: 24px; height: 24px;"></i>
+<div class="auth-page">
+    <div class="auth-card">
+        <p class="auth-note" aria-hidden="true">welcome back</p>
+        <div class="auth-head">
+            <div class="auth-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M10 17l5-5-5-5M15 12H3" /></svg>
             </div>
-            <h2 style="font-size: 1.75rem; margin-bottom: 0.5rem;">Welcome back</h2>
-            <p style="color: var(--text-muted);">Please enter your details to sign in.</p>
+            <h1>Log in</h1>
+            <p>Pick up where you left off.</p>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
-                <div style="margin-bottom: 1.5rem;">
+                <div class="auth-flashes" role="status">
                 {% for category, message in messages %}
-                    <div style="padding: 1rem; border-radius: var(--radius-sm); font-size: 0.95rem; margin-bottom: 0.5rem; display: flex; align-items: flex-start; gap: 0.75rem; background-color: {% if category == 'error' %}var(--mood-very-low){% else %}var(--mood-good){% endif %}; color: {% if category == 'error' %}#1E3A8A{% else %}#065F46{% endif %};">
-                        <i data-lucide="{% if category == 'error' %}alert-circle{% else %}check-circle{% endif %}" style="width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px;"></i>
+                    <div class="auth-flash {% if category == 'error' %}is-error{% else %}is-ok{% endif %}">
+                        {% if category == 'error' %}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></svg>{% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12.5l3 3 5-6" /></svg>{% endif %}
                         <span>{{ message }}</span>
                     </div>
                 {% endfor %}
@@ -31,20 +32,18 @@
 
             <div class="form-group">
                 <label for="email" class="form-label">Email address</label>
-                <input type="email" id="email" name="email" class="form-control" required placeholder="name@example.com">
+                <input type="email" id="email" name="email" class="form-control" required autocomplete="email" placeholder="name@example.com">
             </div>
 
-            <div class="form-group" style="margin-bottom: 2rem;">
+            <div class="form-group">
                 <label for="password" class="form-label">Password</label>
-                <input type="password" id="password" name="password" class="form-control" required placeholder="••••••••">
+                <input type="password" id="password" name="password" class="form-control" required autocomplete="current-password" placeholder="Your password">
             </div>
 
-            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Sign In</button>
+            <button type="submit" class="btn btn-primary btn-lg auth-submit">Log in</button>
         </form>
 
-        <div style="text-align: center; margin-top: 2rem; font-size: 0.95rem; color: var(--text-muted);">
-            Don't have an account? <a href="{{ url_for('auth.register') }}" style="font-weight: 500;">Create one</a>
-        </div>
+        <p class="auth-switch">Don't have an account? <a href="{{ url_for('auth.register') }}">Create one</a></p>
     </div>
 </div>
 {% endblock %}
