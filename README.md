@@ -1,39 +1,122 @@
 # MindTrack
 
-Explainable, Privacy-First Mood Intelligence & Self-Reflection
+**A private, explainable mood journal.** Record how you feel, write what happened, and see the patterns in your own entries, with the reason behind every insight.
 
-## Project Overview
-MindTrack is a privacy-first web application that allows users to privately record their moods and journal entries, analyze journal text using sentiment analysis, identify recurring themes and mood/context patterns, receive CBT-inspired reflection prompts, visualize mood trends, and optionally generate a counselor-friendly report.
+> MindTrack is a self-reflection and journaling tool. It is **not** a medical device, does not diagnose, and is not a substitute for professional care or crisis support.
 
-## Tech Stack
-- **Backend:** Python, Flask, SQLAlchemy
-- **Database:** SQLite
+## What it does
+
+| Area | Details |
+|---|---|
+| **Check-ins** | Pick a mood on a 1 to 5 scale, add up to three feelings and optional context tags. |
+| **Journal** | Write entries, search and filter history, edit or delete your own entries. |
+| **Private by design** | Entry text, reflections and Mindy chats are encrypted with Fernet before they are saved. |
+| **Explainable insights** | TextBlob sentiment, theme detection, and plain-language statements such as "entries mentioning *X* had a lower average mood", with the numbers shown. |
+| **Reflection prompts** | CBT-inspired prompts based on your recent entries. |
+| **Mindy** | A rule-based reflection companion with no external AI service. |
+| **Counselor report** | A PDF summary you choose to generate and share. Nothing is sent automatically. |
+
+## Tech stack
+
+- **Backend:** Python, Flask, SQLAlchemy, Flask-WTF (CSRF)
+- **Database:** SQLite locally, PostgreSQL in production
 - **NLP:** TextBlob
-- **Encryption:** cryptography (Fernet)
-- **Frontend:** HTML5, CSS3, JavaScript, Jinja
-- **PDF Generation:** ReportLab
-- **Testing:** pytest
+- **Encryption:** `cryptography` (Fernet)
+- **Reports:** ReportLab
+- **Frontend:** Jinja templates, hand-written CSS and vanilla JavaScript, Chart.js for the mood chart
+- **Tests:** pytest
+- **Production:** Gunicorn, Docker, Google Cloud Run behind Firebase Hosting
 
-## Installation
-1. Clone the repository
-2. Create a virtual environment: `python -m venv venv`
-3. Activate the virtual environment
-4. Install dependencies: `pip install -r requirements.txt`
-5. Copy `.env.example` to `.env` and fill in the values
-6. Run the application: `python run.py`
+## Getting started
+
+Requirements: Python 3.11 or newer.
+
+```bash
+git clone https://github.com/TashStack-18/mindtrack.git
+cd mindtrack
+
+python3 -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+
+cp .env.example .env
+```
+
+Fill in `.env`:
+
+```bash
+# Generate an encryption key
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+# Generate a session secret
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Put the first value in `MINTRACK_ENCRYPTION_KEY` and the second in `SECRET_KEY`. Keep the encryption key safe: entries cannot be decrypted without it.
+
+```bash
+mkdir -p instance
+flask --app run:app run --port 5050 --debug
+```
+
+Open <http://127.0.0.1:5050>. Port 5000 is often taken by AirPlay on macOS, so these steps use 5050.
+
+**Troubleshooting**
+
+- `psycopg-binary` fails to install on a very new Python version: it is only needed for PostgreSQL in production, so you can remove that line locally and keep using SQLite.
+- "unable to open database file": create the `instance/` folder (`mkdir -p instance`) or set `DATABASE_URL`.
+
+## Running the tests
+
+```bash
+pytest -q
+```
+
+## Project structure
+
+```
+app/
+  models/       SQLAlchemy models (users, journal entries, themes, reports, Mindy)
+  routes/       Flask blueprints (auth, dashboard, journal, insights, reports, mindy)
+  services/     Sentiment, insights, themes, reflections, encryption, reports
+  templates/    Jinja templates and partials
+  static/       CSS, JavaScript and images
+tests/          pytest suite
+scripts/        Maintenance and migration scripts
+run.py          Application entry point
+```
+
+## Design
+
+The interface uses a neo-brutalist, line-art style: thick ink borders, hard offset shadows, flat mood colours and monoline SVG illustration. Fonts are Bricolage Grotesque, Martian Mono and Caveat. Design tokens live at the top of `app/static/css/style.css`.
+
+The landing page contains three clearly marked placeholder slots (a student quote, a usage figure and counselor feedback). Replace them with real content before sharing publicly; nothing in them is real.
 
 ## Deployment
-Production runs on Google Cloud Run (Gunicorn) behind Firebase Hosting, with Cloud SQL PostgreSQL.
-See [DEPLOYMENT.md](DEPLOYMENT.md). `python run.py` remains the local development server.
 
-## Features
-- Secure authentication
-- Encrypted journal storage
-- Sentiment analysis of journal entries
-- Explainable insights based on mood patterns
-- CBT-inspired reflection prompts
-- Mood analytics and trend visualization
-- Counselor report generation
+Production runs on Google Cloud Run (Gunicorn) behind Firebase Hosting, with Cloud SQL PostgreSQL. See [DEPLOYMENT.md](DEPLOYMENT.md) for the full guide.
 
-## Disclaimer
-MindTrack is a self-reflection and journaling application. It is NOT a medical diagnosis application and does not provide clinical emotional assessments or therapeutic treatment.
+Key environment variables:
+
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Signs sessions |
+| `MINTRACK_ENCRYPTION_KEY` | Fernet key. Must be the same key as the data it reads |
+| `DATABASE_URL` | Database connection string (PostgreSQL in production) |
+| `MINDTRACK_ENV` | Set to `production` to enable secure cookies |
+
+## Privacy and limits
+
+- Entry text, reflections and Mindy chats are encrypted at rest. Mood scores, feelings and titles are stored unencrypted so charts and search work.
+- Insights are descriptive statistics over your own entries, not clinical assessments.
+- If you are in crisis, contact local emergency services or a crisis line.
+
+## Contributing
+
+1. Create a branch from `main`.
+2. Make your change with tests where it makes sense.
+3. Run `pytest -q`.
+4. Open a pull request describing what changed and why.
+
+## License
+
+No license has been chosen yet. Add one before accepting outside contributions.
