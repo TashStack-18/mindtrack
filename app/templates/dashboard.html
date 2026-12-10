@@ -3,16 +3,20 @@
 {% block title %}Dashboard - MindTrack{% endblock %}
 
 {% block content %}
+{% from "macros/mood.html" import line_face %}
 <div class="dashboard-grid">
     <section class="main-column">
         <article class="hero">
             <div class="hero-copy">
                 <p class="hero-greeting">{{ greeting_time }},</p>
-                <h1>{{ g.user.name.split(" ")[0] }} <span aria-hidden="true">♡</span></h1>
+                <h1>{{ g.user.name.split(" ")[0] }}</h1>
                 <p class="hero-question">How are you feeling today?</p>
                 <p>Your feelings matter. Take a moment for yourself.</p>
             </div>
-            <p class="hero-note" aria-hidden="true">you got<br />this ♡</p>
+            <div class="hero-art" aria-hidden="true">
+                <svg viewBox="0 0 210 128"><path d="M8 96c20-30 34 10 52-18s22-52 44-30 6 46 30 40 18-52 42-44 10 40 28 28" /><path d="M150 18c8-6 18-4 20 4s-8 14-14 8 2-16 12-14" /></svg>
+            </div>
+            <p class="hero-note" aria-hidden="true">you got this</p>
         </article>
 
         <section class="mood-section" aria-labelledby="mood-title">
@@ -29,37 +33,27 @@
 
                 <div class="mood-grid">
                     <button type="button" class="mood-card violet" data-mood="1" aria-pressed="false" onclick="selectMood(this, 1)">
-                        <span class="mood-face low" aria-hidden="true">
-                            <i class="eye left"></i><i class="eye right"></i><i class="mouth frown"></i>
-                        </span>
+                        {{ line_face(1, 58) }}
                         <strong>Very Low</strong>
                         <span>Really struggling today</span>
                     </button>
                     <button type="button" class="mood-card blue" data-mood="2" aria-pressed="false" onclick="selectMood(this, 2)">
-                        <span class="mood-face blue" aria-hidden="true" style="--face: #68b7ed;">
-                            <i class="eye left"></i><i class="eye right"></i><i class="mouth frown"></i>
-                        </span>
+                        {{ line_face(2, 58) }}
                         <strong>Low</strong>
                         <span>Not my best self</span>
                     </button>
                     <button type="button" class="mood-card yellow" data-mood="3" aria-pressed="false" onclick="selectMood(this, 3)">
-                        <span class="mood-face okay" aria-hidden="true">
-                            <i class="eye left"></i><i class="eye right"></i><i class="mouth flat"></i>
-                        </span>
+                        {{ line_face(3, 58) }}
                         <strong>Okay</strong>
                         <span>Just existing</span>
                     </button>
                     <button type="button" class="mood-card green" data-mood="4" aria-pressed="false" onclick="selectMood(this, 4)">
-                        <span class="mood-face good" aria-hidden="true" style="--face: #7dcbb0;">
-                            <i class="eye left"></i><i class="eye right"></i><i class="mouth smile"></i>
-                        </span>
+                        {{ line_face(4, 58) }}
                         <strong>Good</strong>
                         <span>Feeling positive</span>
                     </button>
                     <button type="button" class="mood-card pink" data-mood="5" aria-pressed="false" onclick="selectMood(this, 5)">
-                        <span class="mood-face great" aria-hidden="true">
-                            <i class="eye left"></i><i class="eye right"></i><i class="mouth smile"></i><b class="heart one">♥</b><b class="heart two">♥</b>
-                        </span>
+                        {{ line_face(5, 58) }}
                         <strong>Great</strong>
                         <span>Amazing today!</span>
                     </button>
@@ -91,6 +85,7 @@
                 </div>
                 {% else %}
                 <div class="empty-state">
+                    <svg class="empty-art" viewBox="0 0 120 56" aria-hidden="true"><path d="M6 44c14 0 14-20 28-20s14 14 28 14 14-26 28-26 14 10 24 10" stroke-dasharray="2 9" /><circle cx="6" cy="44" r="4" /></svg>
                     <p class="empty-title">No mood history yet</p>
                     <p>Your mood journey will appear here after your first few check-ins.</p>
                     <a class="empty-cta" href="{{ url_for('journal.index') }}">Check in now {{ render_icon("arrow", 14) }}</a>
@@ -108,15 +103,15 @@
                         {% for entry in recent_entries[:5] %}
                         <a class="moment" href="{{ url_for('journal.detail', id=entry.id) }}">
                             {% if entry.mood_score == 5 %}
-                                <span class="mood-face great" aria-hidden="true"><i class="eye left"></i><i class="eye right"></i><i class="mouth smile"></i></span>
+                                {{ line_face(5, 36) }}
                             {% elif entry.mood_score == 4 %}
-                                <span class="mood-face good" aria-hidden="true" style="--face: #7dcbb0;"><i class="eye left"></i><i class="eye right"></i><i class="mouth smile"></i></span>
+                                {{ line_face(4, 36) }}
                             {% elif entry.mood_score == 3 %}
-                                <span class="mood-face okay" aria-hidden="true"><i class="eye left"></i><i class="eye right"></i><i class="mouth flat"></i></span>
+                                {{ line_face(3, 36) }}
                             {% elif entry.mood_score == 2 %}
-                                <span class="mood-face blue" aria-hidden="true" style="--face: #68b7ed;"><i class="eye left"></i><i class="eye right"></i><i class="mouth frown"></i></span>
+                                {{ line_face(2, 36) }}
                             {% else %}
-                                <span class="mood-face low" aria-hidden="true"><i class="eye left"></i><i class="eye right"></i><i class="mouth frown"></i></span>
+                                {{ line_face(1, 36) }}
                             {% endif %}
 
                             <span>
@@ -129,6 +124,7 @@
                         {% endfor %}
                     {% else %}
                         <div class="empty-state">
+                            <svg class="empty-art" viewBox="0 0 120 56" aria-hidden="true"><path d="M34 8h52v42H34zM44 20h32M44 30h32M44 40h18" stroke-dasharray="2 9" /></svg>
                             <p class="empty-title">Your journal is empty</p>
                             <p>Your recent entries will show up here.</p>
                             <a class="empty-cta" href="{{ url_for('journal.create') }}">Write your first entry {{ render_icon("arrow", 14) }}</a>
@@ -145,19 +141,19 @@
             {% if today_entry %}
             <p>You've checked in today. You can always add another.</p>
             <a class="checkin-action is-done" href="{{ url_for('journal.detail', id=today_entry.id) }}">
-                <span class="mood-face" aria-hidden="true" style="--face: {{ {1: '#a98be7', 2: '#6fb3ea', 3: '#f2c75c', 4: '#74c7a5', 5: '#ee7ba3'}[today_entry.mood_score] }};"><i class="eye left"></i><i class="eye right"></i><i class="mouth {{ 'frown' if today_entry.mood_score <= 2 else 'flat' if today_entry.mood_score == 3 else 'smile' }}"></i></span>
+                {{ line_face(today_entry.mood_score, 36) }}
                 <span><strong>{{ today_entry.mood_label }}</strong> · {{ today_entry.local_time.strftime("%I:%M %p").lstrip("0") }}</span>
                 {{ render_icon("arrow", 15) }}
             </a>
             {% else %}
             <p>How are you feeling today?</p>
             <button type="button" class="checkin-action" data-scroll-to="mood-title">
-                <span class="mood-face okay" aria-hidden="true" id="checkin-face" style="--face: #d8cdf6;"><i class="eye left"></i><i class="eye right"></i><i class="mouth flat"></i></span>
+                <span id="checkin-face" aria-hidden="true">{{ line_face(3, 36, fill=false) }}</span>
                 <span id="checkin-text">Not checked in yet</span>
                 {{ render_icon("arrow", 15) }}
             </button>
             {% endif %}
-            <p class="valid-note" aria-hidden="true">Your feelings are valid ♡</p>
+            <p class="valid-note" aria-hidden="true">your feelings are valid</p>
         </article>
 
         <article class="side-card consistency">
@@ -166,7 +162,7 @@
             <p>One gentle moment at a time.</p>
             <div class="week-dots" role="list" aria-label="Check-ins this week">
                 {% for d in this_week %}
-                    <span role="listitem" class="{% if d.is_today %}is-today{% endif %}"><i class="{% if d.count > 0 %}done{% endif %}" aria-hidden="true">{% if d.count > 0 %}✓{% endif %}</i>{{ d.day_name[0] }}<span class="sr-only">{{ d.date.strftime('%A') }}: {{ 'checked in' if d.count > 0 else 'no check-in' }}</span></span>
+                    <span role="listitem" class="{% if d.is_today %}is-today{% endif %}"><i class="{% if d.count > 0 %}done{% endif %}" aria-hidden="true">{% if d.count > 0 %}<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" /></svg>{% endif %}</i>{{ d.day_name[0] }}<span class="sr-only">{{ d.date.strftime('%A') }}: {{ 'checked in' if d.count > 0 else 'no check-in' }}</span></span>
                 {% endfor %}
             </div>
         </article>
@@ -177,7 +173,7 @@
                  data-options='{{ daily_photo_options|tojson }}'
                  data-static-base="{{ url_for('static', filename='') }}"
                  data-fallback="{{ url_for('static', filename=daily_photo_fallback) }}">
-            <div class="inspiration-copy"><p>Better days<br />are coming</p><span aria-hidden="true">♡</span></div>
+            <div class="inspiration-copy"><p>Better days<br />are coming</p></div>
             <small>A moment of calm</small>
         </article>
     </aside>
@@ -194,53 +190,66 @@
         const chartDates = {{ chart_dates|tojson }};
         const chartScores = {{ chart_scores|tojson }};
 
-        let gradient = ctx.createLinearGradient(0, 0, 0, 400);
-        gradient.addColorStop(0, "rgba(121, 101, 193, 0.28)");
-        gradient.addColorStop(1, "rgba(255, 255, 255, 0)");
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const fills = {1: "#7CC4FF", 2: "#B9A6FF", 3: "#F7E64A", 4: "#5BDDB0", 5: "#FF6F59"};
+        const mono = { family: "'Martian Mono', ui-monospace, monospace", size: 11, weight: "600" };
 
-        new Chart(ctx, {
+        const draw = () => new Chart(ctx, {
             type: "line",
             data: {
                 labels: chartDates,
                 datasets: [{
                     label: "Mood Score",
                     data: chartScores,
-                    borderColor: "#7965C1",
-                    backgroundColor: gradient,
-                    borderWidth: 2.5,
-                    pointBackgroundColor: "#fff",
-                    pointBorderColor: "#7965C1",
-                    pointBorderWidth: 2,
-                    pointRadius: 4,
-                    fill: true,
-                    tension: 0.4
+                    borderColor: "#141414",
+                    borderWidth: 3,
+                    borderJoinStyle: "miter",
+                    pointStyle: "rect",
+                    pointRadius: 7,
+                    pointHoverRadius: 9,
+                    pointBorderWidth: 3,
+                    pointBorderColor: "#141414",
+                    pointBackgroundColor: chartScores.map(v => fills[Math.round(v)] || "#fff"),
+                    fill: false,
+                    tension: 0
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: calm ? false : { duration: 700, easing: "easeOutQuart" },
+                layout: { padding: { top: 14, right: 16, left: 4, bottom: 2 } },
                 plugins: {
-                    legend: { display: false }
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: "#141414", titleColor: "#fff", bodyColor: "#fff",
+                        titleFont: mono, bodyFont: { family: "'Bricolage Grotesque', sans-serif", size: 13, weight: "700" },
+                        cornerRadius: 6, displayColors: false, padding: 10,
+                        callbacks: { label: c => ({1: "Very Low", 2: "Low", 3: "Okay", 4: "Good", 5: "Great"})[Math.round(c.parsed.y)] || c.parsed.y }
+                    }
                 },
                 scales: {
                     y: {
                         min: 1,
                         max: 5,
+                        border: { color: "#141414", width: 3 },
                         ticks: {
                             stepSize: 1,
-                            color: "#777187",
-                            font: { family: "Inter", size: 12 },
+                            color: "#3F3A4D",
+                            font: mono,
                             callback: function(value) {
                                 const labels = {1: "Very Low", 2: "Low", 3: "Okay", 4: "Good", 5: "Great"};
                                 return labels[value];
                             }
                         },
-                        grid: { color: "#EFEAF5" }
+                        grid: { color: "rgba(20, 20, 20, .14)", lineWidth: 1.5 }
                     },
-                    x: { grid: { display: false }, ticks: { color: "#777187", font: { family: "Inter", size: 12 }, maxRotation: 0, autoSkip: true } }
+                    x: { border: { color: "#141414", width: 3 }, grid: { display: false }, ticks: { color: "#3F3A4D", font: mono, maxRotation: 0, autoSkip: true } }
                 }
             }
         });
+        // Wait for the webfonts so the canvas does not paint fallback labels.
+        (document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
     });
 </script>
 {% endif %}

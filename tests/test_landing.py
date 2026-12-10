@@ -8,9 +8,9 @@ def test_landing_page_renders_for_logged_out_users(client):
     assert response.status_code == 200
     html = response.data.decode()
     assert 'css/landing.css' in html
-    assert 'Your thoughts deserve' in html
-    assert 'id="features"' in html
-    assert 'href="#features"' in html
+    assert 'What you <span class="lp-strip">think</span>' in html
+    assert 'id="how"' in html
+    assert 'href="#how"' in html
     assert 'href="/register"' in html
     assert 'href="/login"' in html
     assert 'landing-footer' in html

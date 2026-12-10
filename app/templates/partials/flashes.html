@@ -1,0 +1,6 @@
+{% from "partials/icons.html" import render_icon %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    <div class="mt-alert mt-alert-{{ 'error' if category == 'error' else 'success' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ render_icon("alert" if category == 'error' else "check", 20) }}<span>{{ message }}</span></div>
+    {% endfor %}
+{% endwith %}

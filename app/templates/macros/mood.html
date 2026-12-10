@@ -37,3 +37,16 @@
     <defs><radialGradient id="mt-face-shine" cx="35%" cy="30%" r="60%"><stop offset="0%" stop-color="#fff" /><stop offset="100%" stop-color="#fff" stop-opacity="0" /></radialGradient></defs>
 </svg>
 {% endmacro %}
+
+{# Thought Ledger line face: one 3px ink stroke over a flat mood fill (1-5). Decorative. #}
+{% macro line_face(level, size=48, fill=true) %}
+<svg class="line-face line-face-{{ level }}{{ '' if fill else ' is-blank' }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 48 48" style="--lf: var(--mood-{{ level }})" aria-hidden="true" focusable="false">
+    <circle cx="24" cy="24" r="20.5" />
+    <path d="M17.5 19.5v1.5M30.5 19.5v1.5" />
+    {% if level == 1 %}<path d="M16 33.5q8-6.5 16 0" /><path d="M14.5 16.5l4.5-1.5M33.5 16.5l-4.5-1.5" />
+    {% elif level == 2 %}<path d="M17 32.5q7-3.5 14 0" />
+    {% elif level == 3 %}<path d="M17.5 31h13" />
+    {% elif level == 4 %}<path d="M16.5 28.5q7.5 6 15 0" />
+    {% else %}<path d="M15 27.5q9 10 18 0z" /><path d="M41 9l3-3M43 15h4M37 5V1" />{% endif %}
+</svg>
+{% endmacro %}

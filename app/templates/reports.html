@@ -2,107 +2,93 @@
 
 {% block title %}Export Data - MindTrack{% endblock %}
 
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/journal_insights.css') }}">
+{% endblock %}
+
 {% block content %}
-<div class="container page-enter" style="max-width: 800px; padding-top: 3rem; padding-bottom: 6rem;">
-    <div style="margin-bottom: 4rem;">
-        <h1 style="font-size: 3rem; color: var(--text-main); margin-bottom: 0.5rem; font-family: var(--font-display);">Your Journey, Shared</h1>
-        <p class="text-muted" style="font-size: 1.1rem; margin: 0; max-width: 500px;">A summary to keep for yourself or share with someone you trust.</p>
-    </div>
-    
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            {% for category, message in messages %}
-                <div class="alert alert-{{ category }}" style="padding: 1rem; margin-bottom: 2rem; border-radius: var(--radius-sm); background-color: {% if category == 'error' %}var(--destructive-light){% else %}var(--positive-light){% endif %}; color: {% if category == 'error' %}var(--destructive){% else %}var(--positive){% endif %}; text-align: center;">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
-
-    <div class="feature-card" style="padding: 4rem 3rem; margin-bottom: 4rem; border: none; background: linear-gradient(135deg, var(--surface-color), var(--surface-alt)); box-shadow: var(--shadow-md); border-radius: var(--radius-lg);">
-        <h2 style="margin-bottom: 3rem; font-size: 1.8rem; color: var(--text-main); font-weight: 700; font-family: var(--font-display);">Create a new summary</h2>
-        
-        <form method="post" action="{{ url_for('reports.generate') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-            
-            <div style="margin-bottom: 2.5rem;">
-                <label for="range" style="font-weight: 600; display: block; margin-bottom: 0.8rem; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem;">Which time period?</label>
-                <select id="range" name="range" style="width: 100%; padding: 1rem 1.2rem; border: 1px solid var(--border-color); border-radius: 30px; background-color: var(--surface-color); font-size: 1.05rem; color: var(--text-muted); outline: none; cursor: pointer;">
-                    <option value="7">Last 7 days</option>
-                    <option value="30">Last 30 days</option>
-                    <option value="all">All time</option>
-                </select>
+<div class="mt-page">
+    <header class="mt-page-head">
+        <div class="mt-page-title">
+            <span class="mt-page-icon" aria-hidden="true">{{ render_icon("reports", 22) }}</span>
+            <div>
+                <h1>Your Journey, Shared</h1>
+                <p>A summary to keep for yourself or share with someone you trust.</p>
             </div>
-            
-            <div style="margin-bottom: 3rem; padding: 1.5rem; background-color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.8); border-radius: var(--radius-md);">
-                <label style="display: flex; align-items: flex-start; gap: 1rem; cursor: pointer;">
-                    <input type="checkbox" name="include_text" style="margin-top: 0.4rem; transform: scale(1.3); accent-color: var(--primary);">
-                    <div>
-                        <span style="font-weight: 600; display: block; margin-bottom: 0.4rem; color: var(--text-main);">Include personal journal and reflection text</span>
-                        <span style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">Your report is generated from your MindTrack data. Personal journal and reflection text is excluded by default unless you explicitly check this box to include it.</span>
-                    </div>
+        </div>
+    </header>
+
+    {% include "partials/flashes.html" %}
+
+    <div class="rp-grid">
+        <section class="mt-card" aria-labelledby="rp-new-title">
+            <h2 id="rp-new-title">{{ render_icon("download", 20) }} Create a new summary</h2>
+            <form method="post" action="{{ url_for('reports.generate') }}" class="rp-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+                <div class="mt-field">
+                    <label class="mt-label" for="range">Which time period?</label>
+                    <select id="range" name="range" class="form-control">
+                        <option value="7">Last 7 days</option>
+                        <option value="30">Last 30 days</option>
+                        <option value="all">All time</option>
+                    </select>
+                </div>
+
+                <label class="rp-option">
+                    <input type="checkbox" name="include_text">
+                    <span>
+                        <strong>Include personal journal and reflection text</strong>
+                        <span>Your report is generated from your MindTrack data. Personal journal and reflection text is excluded by default unless you explicitly check this box to include it.</span>
+                    </span>
                 </label>
-            </div>
-            
-            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; box-shadow: 0 4px 15px rgba(154, 156, 233, 0.4); border-radius: 30px;">✨ Download Summary PDF</button>
-        </form>
-    </div>
 
-    <div style="padding: 2rem;">
-        <h2 style="margin-bottom: 1.5rem; font-size: 1.3rem; color: var(--text-main);">Past Exports</h2>
-        
-        {% if past_reports %}
-            <div style="display: flex; flex-direction: column; gap: 1rem;">
-            {% for r in past_reports %}
-                <div style="padding: 1.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; background-color: var(--surface-color);">
-                    <div>
-                        <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 0.4rem; color: var(--text-main);">{{ r.created_at.strftime('%B %d, %Y') }}</div>
-                        <div style="color: var(--text-muted); font-size: 0.9rem;">
-                            Personal text: <span style="font-weight: 500; color: {% if r.includes_journal_text %}var(--primary){% else %}inherit{% endif %};">{% if r.includes_journal_text %}Included{% else %}Excluded{% endif %}</span>
-                        </div>
-                    </div>
-                    {% if r.start_date and r.end_date %}
-                        <div style="color: var(--text-muted); font-size: 0.9rem; background-color: var(--bg-color); padding: 0.4rem 1rem; border-radius: 20px; border: 1px solid var(--border-color);">
-                            {{ r.start_date.strftime('%b %d') }} - {{ r.end_date.strftime('%b %d') }}
-                        </div>
-                    {% else %}
-                        <div style="color: var(--text-muted); font-size: 0.9rem; background-color: var(--bg-color); padding: 0.4rem 1rem; border-radius: 20px; border: 1px solid var(--border-color);">
-                            All time
-                        </div>
-                    {% endif %}
-                </div>
-            {% endfor %}
-            </div>
-        {% else %}
-            <div style="text-align: center; padding: 3rem 0; border: 1px dashed var(--border-color); border-radius: var(--radius-md);">
-                <p class="text-muted" style="margin: 0;">You haven't generated any summaries yet.</p>
-            </div>
-        {% endif %}
-    </div>
+                <button type="submit" class="mt-btn mt-btn-primary mt-btn-block">{{ render_icon("download", 18) }} Download Summary PDF</button>
+            </form>
+        </section>
 
-    <div style="padding: 2rem; margin-top: 2rem;">
-        <h2 style="margin-bottom: 1.5rem; font-size: 1.3rem; color: var(--text-main);">MINDY CONVERSATIONS</h2>
-        <p class="text-muted" style="margin-bottom: 2rem;">Your private conversations with Mindy</p>
-        
-        {% if mindy_convs %}
-            <div style="display: flex; flex-direction: column; gap: 1rem;">
-            {% for c in mindy_convs %}
-                <a href="{{ url_for('reports.mindy_conversation', conv_id=c.id) }}" style="text-decoration: none; color: inherit;">
-                    <div style="padding: 1.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background-color: var(--surface-color); transition: border-color 0.2s;">
-                        <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 0.4rem; color: var(--text-main);">[ {{ c.title }} ]</div>
-                        <div style="color: var(--text-muted); font-size: 0.9rem;">
-                            {{ c.completed_at.strftime('%B %d, %Y') if c.completed_at else c.created_at.strftime('%B %d, %Y') }}<br>
-                            {{ c.message_count }} messages
-                        </div>
-                    </div>
-                </a>
-            {% endfor %}
-            </div>
-        {% else %}
-            <div style="text-align: center; padding: 3rem 0; border: 1px dashed var(--border-color); border-radius: var(--radius-md);">
-                <p class="text-muted" style="margin: 0;">You have no saved Mindy conversations.</p>
-            </div>
-        {% endif %}
+        <div class="rp-side">
+            <section class="mt-card" aria-labelledby="rp-past-title">
+                <h2 id="rp-past-title">{{ render_icon("calendar", 20) }} Past exports</h2>
+                {% if past_reports %}
+                <ul class="rp-list">
+                    {% for r in past_reports %}
+                    <li class="rp-row">
+                        <span>
+                            <strong>{{ r.created_at.strftime('%B %d, %Y') }}</strong>
+                            <small>Personal text: {% if r.includes_journal_text %}Included{% else %}Excluded{% endif %}</small>
+                        </span>
+                        <span class="rp-pill{% if r.includes_journal_text %} is-on{% endif %}">{% if r.start_date and r.end_date %}{{ r.start_date.strftime('%b %d') }} - {{ r.end_date.strftime('%b %d') }}{% else %}All time{% endif %}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="rp-empty">You haven't generated any summaries yet.</p>
+                {% endif %}
+            </section>
+
+            <section class="mt-card" aria-labelledby="rp-mindy-title">
+                <h2 id="rp-mindy-title">{{ render_icon("mindy", 20) }} Mindy conversations</h2>
+                <p class="jr-muted rp-note">Your private conversations with Mindy.</p>
+                {% if mindy_convs %}
+                <ul class="rp-list">
+                    {% for c in mindy_convs %}
+                    <li>
+                        <a class="rp-row" href="{{ url_for('reports.mindy_conversation', conv_id=c.id) }}">
+                            <span>
+                                <strong>{{ c.title }}</strong>
+                                <small>{{ c.completed_at.strftime('%B %d, %Y') if c.completed_at else c.created_at.strftime('%B %d, %Y') }}</small>
+                            </span>
+                            <span class="rp-pill">{{ c.message_count }} messages</span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="rp-empty">You have no saved Mindy conversations.</p>
+                {% endif %}
+            </section>
+        </div>
     </div>
 </div>
 {% endblock %}

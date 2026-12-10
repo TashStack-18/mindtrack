@@ -1,126 +1,103 @@
 {% extends 'base.html' %}
-{% from 'macros/mood.html' import render_mood %}
+{% from 'macros/mood.html' import line_face %}
 
 {% block title %}Your Story - MindTrack{% endblock %}
 
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/journal_insights.css') }}">
+{% endblock %}
+
 {% block content %}
-<div class="container page-enter" style="max-width: 1000px; padding-top: 3rem; padding-bottom: 6rem;">
-    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem; flex-wrap: wrap; gap: 1rem;">
-        <div>
-            <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em;">Your Story</h1>
-            <p class="text-muted" style="font-size: 1.1rem; margin: 0; font-weight: 500;">Every moment you've chosen to remember.</p>
+<div class="mt-page">
+    <header class="mt-page-head">
+        <div class="mt-page-title">
+            <span class="mt-page-icon" aria-hidden="true">{{ render_icon("journal", 22) }}</span>
+            <div>
+                <h1>Your Story</h1>
+                <p>Every moment you've chosen to remember.</p>
+            </div>
         </div>
-        <a href="{{ url_for('journal.create') }}" class="btn btn-primary" style="border-radius: var(--radius-pill); font-weight: 700; padding: 0.8rem 1.8rem; box-shadow: var(--shadow-floating);">Write a check-in</a>
-    </div>
+        <div class="mt-head-actions">
+            <a href="{{ url_for('journal.create') }}" class="mt-btn mt-btn-primary">{{ render_icon("pen", 18) }} Write a check-in</a>
+        </div>
+    </header>
 
-    <!-- Search and Filter -->
-    <div style="margin-bottom: 3rem;">
-        <form method="get" action="{{ url_for('journal.history') }}" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; background-color: var(--surface-color); padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);">
-            <div style="flex-grow: 1; min-width: 250px;">
-                <input type="text" id="q" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search your thoughts..." 
-                       style="width: 100%; padding: 0.8rem 1.5rem; border: none; background-color: var(--bg-color); border-radius: var(--radius-pill); font-size: 1rem; color: var(--text-main); font-weight: 500; outline: none;">
-            </div>
-            
-            <div>
-                <select id="mood" name="mood" style="padding: 0.8rem 1.5rem; border: none; background-color: var(--bg-color); border-radius: var(--radius-pill); font-size: 1rem; font-weight: 500; color: var(--text-main); outline: none; cursor: pointer;">
-                    <option value="">All Moods</option>
-                    <option value="5" {% if request.args.get('mood') == '5' %}selected{% endif %}>Great</option>
-                    <option value="4" {% if request.args.get('mood') == '4' %}selected{% endif %}>Good</option>
-                    <option value="3" {% if request.args.get('mood') == '3' %}selected{% endif %}>Okay</option>
-                    <option value="2" {% if request.args.get('mood') == '2' %}selected{% endif %}>Low</option>
-                    <option value="1" {% if request.args.get('mood') == '1' %}selected{% endif %}>Very Low</option>
-                </select>
-            </div>
-            
-            <div>
-                <select id="tag" name="tag" style="padding: 0.8rem 1.5rem; border: none; background-color: var(--bg-color); border-radius: var(--radius-pill); font-size: 1rem; font-weight: 500; color: var(--text-main); outline: none; cursor: pointer;">
-                    <option value="">All Contexts</option>
-                    {% for t in tags %}
-                        <option value="{{ t.name }}" {% if request.args.get('tag') == t.name %}selected{% endif %}>{{ t.name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            
-            <div>
-                <button type="submit" class="btn btn-primary" style="padding: 0.8rem 1.5rem; border-radius: var(--radius-pill); font-size: 1rem; font-weight: 600; border: none;">Filter</button>
-            </div>
-        </form>
-    </div>
+    {% include "partials/flashes.html" %}
 
-    <!-- Expressive Card Grid grouped by Month -->
+    <!-- Search and filter -->
+    <form method="get" action="{{ url_for('journal.history') }}" class="mt-card hs-filter" role="search" aria-label="Search and filter entries">
+        <div class="mt-field">
+            <label class="mt-label" for="q">Search</label>
+            <input type="text" id="q" name="q" class="form-control" value="{{ request.args.get('q', '') }}" placeholder="Search your thoughts...">
+        </div>
+        <div class="mt-field">
+            <label class="mt-label" for="mood">Mood</label>
+            <select id="mood" name="mood" class="form-control">
+                <option value="">All Moods</option>
+                <option value="5" {% if request.args.get('mood') == '5' %}selected{% endif %}>Great</option>
+                <option value="4" {% if request.args.get('mood') == '4' %}selected{% endif %}>Good</option>
+                <option value="3" {% if request.args.get('mood') == '3' %}selected{% endif %}>Okay</option>
+                <option value="2" {% if request.args.get('mood') == '2' %}selected{% endif %}>Low</option>
+                <option value="1" {% if request.args.get('mood') == '1' %}selected{% endif %}>Very Low</option>
+            </select>
+        </div>
+        <div class="mt-field">
+            <label class="mt-label" for="tag">Context</label>
+            <select id="tag" name="tag" class="form-control">
+                <option value="">All Contexts</option>
+                {% for t in tags %}
+                    <option value="{{ t.name }}" {% if request.args.get('tag') == t.name %}selected{% endif %}>{{ t.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="mt-btn mt-btn-ink">{{ render_icon("search", 18) }} Filter</button>
+    </form>
+
+    <!-- Entries grouped by month -->
     {% if entries %}
+        <p class="hs-count">{{ entries|length }} {{ 'entry' if entries|length == 1 else 'entries' }}</p>
         {% set ns = namespace(current_month='') %}
         {% for entry in entries %}
             {% set month_str = entry.created_at.strftime('%B %Y') %}
             {% if month_str != ns.current_month %}
                 {% if not loop.first %}</div>{% endif %}
-                <h2 style="font-size: 1.3rem; font-weight: 800; margin: 3rem 0 1.5rem 0; color: var(--text-main);">{{ month_str }}</h2>
-                <div class="masonry-grid" style="column-count: 2; column-gap: 1.5rem; width: 100%;">
+                <h2 class="hs-month">{{ month_str }}</h2>
+                <div class="jr-entry-grid">
                 {% set ns.current_month = month_str %}
             {% endif %}
-            
-                <div class="masonry-item" style="break-inside: avoid; margin-bottom: 1.5rem;">
-                    <a href="{{ url_for('journal.detail', id=entry.id) }}" class="interactive" style="display: block; text-decoration: none;">
-                        <div class="story-card" style="background-color: var(--mood-{{ entry.mood_score }}-soft); padding: 2.5rem 2rem; border-radius: 32px; position: relative; overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid rgba(255,255,255,0.6); display: flex; flex-direction: column; gap: 1rem;">
-                            
-                            <!-- Large Mood Form at Top -->
-                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                                {{ render_mood(entry.mood_score, size=80) }}
-                                <div style="text-align: right;">
-                                    <div style="color: var(--text-color); font-size: 0.9rem; font-weight: 700; opacity: 0.9;">
-                                        {{ entry.created_at.strftime('%b %d') }}
-                                    </div>
-                                    <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: 500; margin-top: 0.25rem;">
-                                        {{ entry.created_at.strftime('%I:%M %p') }}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <h3 style="margin: 0; font-size: 1.4rem; color: var(--text-main); font-weight: 800; line-height: 1.3;">{{ entry.title }}</h3>
-                            
-                            {% if entry.preview_text %}
-                            <p style="color: var(--text-color); font-size: 1.05rem; margin: 0; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; opacity: 0.85;">
-                                "{{ entry.preview_text }}"
-                            </p>
-                            {% endif %}
-                            
-                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem;">
-                                {% if entry.feelings %}
-                                    {% for f in entry.feelings %}
-                                        <span style="background: rgba(255,255,255,0.7); color: var(--text-main); font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.8rem; border-radius: 12px;">{{ f }}</span>
-                                    {% endfor %}
-                                {% endif %}
-                                {% for tag in entry.tags %}
-                                    <span style="background: rgba(255,255,255,0.5); color: var(--text-muted); font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.8rem; border-radius: 12px;">{{ tag.name }}</span>
-                                {% endfor %}
-                                {% for theme in entry.detected_themes %}
-                                    <span style="background: rgba(255,255,255,0.9); color: var(--primary); font-size: 0.8rem; font-weight: 700; padding: 0.4rem 0.8rem; border-radius: 12px;">★ {{ theme.theme_name }}</span>
-                                {% endfor %}
-                            </div>
+                <article class="mt-card jr-entry">
+                    <div class="jr-entry-mood" style="--fill: var(--mood-{{ entry.mood_score }})">
+                        {{ line_face(entry.mood_score, 44) }}
+                        <span>{{ entry.mood_label }}</span>
+                    </div>
+                    <div class="jr-entry-body">
+                        <time datetime="{{ entry.created_at.isoformat() }}">{{ entry.created_at.strftime('%b %d · %I:%M %p') }}</time>
+                        <h3><a href="{{ url_for('journal.detail', id=entry.id) }}">{{ entry.title }}</a></h3>
+                        {% if entry.preview_text %}<p>{{ entry.preview_text }}</p>{% endif %}
+                        {% if entry.feelings or entry.tags or entry.detected_themes %}
+                        <div class="mt-tags">
+                            {% for f in entry.feelings or [] %}<span class="mt-tag mt-tag-soft">{{ f|capitalize }}</span>{% endfor %}
+                            {% for tag in entry.tags %}<span class="mt-tag">{{ tag.name }}</span>{% endfor %}
+                            {% for theme in entry.detected_themes %}<span class="mt-tag mt-tag-theme">{{ render_icon("tag", 12) }}{{ theme.theme_name }}</span>{% endfor %}
                         </div>
-                    </a>
-                </div>
+                        {% endif %}
+                    </div>
+                </article>
         {% endfor %}
-        </div> <!-- Close last masonry grid -->
+        </div>
     {% else %}
-        <div style="text-align: center; padding: 4rem 2rem; background: var(--surface-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);">
-            {{ render_mood(3, size=80) }}
-            <h3 style="font-size: 1.5rem; font-weight: 700; margin-top: 1.5rem;">No stories yet</h3>
-            <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2rem;">Start documenting your journey.</p>
-            <a href="{{ url_for('journal.create') }}" class="btn btn-primary" style="border-radius: var(--radius-pill); padding: 0.8rem 2rem; font-weight: 700;">Write a check-in</a>
+        <div class="mt-card mt-empty">
+            {{ line_face(3, 64) }}
+            {% if request.args.get('q') or request.args.get('mood') or request.args.get('tag') %}
+            <h3>No entries match this filter</h3>
+            <p>Try a different word, mood or context.</p>
+            <a href="{{ url_for('journal.history') }}" class="mt-btn mt-btn-ghost">Clear filters</a>
+            {% else %}
+            <h3>No stories yet</h3>
+            <p>Start documenting your journey.</p>
+            <a href="{{ url_for('journal.create') }}" class="mt-btn mt-btn-primary">Write a check-in</a>
+            {% endif %}
         </div>
     {% endif %}
 </div>
-
-<style>
-    .story-card:hover {
-        transform: translateY(-4px) scale(1.01);
-        box-shadow: var(--shadow-md);
-    }
-    @media (max-width: 768px) {
-        .masonry-grid {
-            column-count: 1 !important;
-        }
-    }
-</style>
 {% endblock %}

@@ -361,7 +361,7 @@ def edit(id):
         flash(error, 'error')
         
     from app.services.insight_service import CONTEXT_TAGS
-    return render_template('journal_create.html', entry=entry, mood_labels=MOOD_LABELS, context_tags=CONTEXT_TAGS)
+    return render_template('journal_create.html', entry=entry, decrypted_content=decrypted_content, mood_labels=MOOD_LABELS, context_tags=CONTEXT_TAGS)
 
 @bp.route('/<int:id>/delete', methods=('POST',))
 @login_required
