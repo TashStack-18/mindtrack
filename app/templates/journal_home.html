@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from 'macros/mood.html' import mood_face, mood_face_defs %}
+{% from 'macros/mood.html' import line_face %}
 
 {% block title %}Journal - MindTrack{% endblock %}
 
@@ -8,7 +8,6 @@
 {% endblock %}
 
 {% block content %}
-{{ mood_face_defs() }}
 <div class="mt-page">
     <header class="mt-page-head">
         <div class="mt-page-title">
@@ -20,15 +19,11 @@
         </div>
         <div class="mt-head-actions">
             <a href="{{ url_for('journal.history') }}" class="mt-btn mt-btn-ghost">All entries</a>
-            <a href="{{ url_for('journal.create') }}" class="mt-btn mt-btn-primary">+ Write a full entry</a>
+            <a href="{{ url_for('journal.create') }}" class="mt-btn mt-btn-primary">{{ render_icon("pen", 18) }} Write a full entry</a>
         </div>
     </header>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-        <div class="mt-alert mt-alert-{{ 'error' if category == 'error' else 'success' }}" role="status">{{ message }}</div>
-        {% endfor %}
-    {% endwith %}
+    {% include "partials/flashes.html" %}
 
     <div class="jr-top">
         <!-- Daily check-in -->
@@ -39,19 +34,15 @@
                     <p>Capture what happened, how it felt, and what stayed with you.</p>
                 </div>
                 <svg class="jr-illustration" viewBox="0 0 160 110" aria-hidden="true">
-                    <path d="M26 82c10-30 30-40 40-36" stroke="#c9bfe9" stroke-width="2" fill="none" stroke-linecap="round"/>
-                    <path d="M30 70c-8-3-12-10-10-16 8 2 12 9 10 16Z" fill="#d9eadf"/>
-                    <rect x="52" y="22" width="62" height="74" rx="10" fill="#e4dcfb"/>
-                    <rect x="58" y="22" width="56" height="74" rx="8" fill="#f1ecfd" stroke="#cfc3f3"/>
-                    <circle cx="78" cy="56" r="2.4" fill="#5a4c9a"/><circle cx="94" cy="56" r="2.4" fill="#5a4c9a"/>
-                    <path d="M80 64q6 5 12 0" stroke="#5a4c9a" stroke-width="2" fill="none" stroke-linecap="round"/>
-                    <rect x="120" y="30" width="7" height="58" rx="3" transform="rotate(18 123 59)" fill="#a998e6"/>
-                    <path d="M132 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#f2c96a"/>
-                    <path d="M42 26l1.5 3.5 3.5 1.5-3.5 1.5L42 36l-1.5-3.5L37 31l3.5-1.5Z" fill="#f4a7c1"/>
+                    <rect class="fill-sky" x="40" y="14" width="70" height="86" rx="8" />
+                    <path d="M54 14v86M66 38h32M66 52h32M66 66h20" />
+                    <path class="fill-lemon" d="M118 92 140 30l10 4-22 62-12 6Z" />
+                    <path d="M136 41l10 4" />
+                    <path d="M8 88c10-4 14-16 24-14 8 2 4 14 14 12" />
                 </svg>
             </div>
 
-            {% if errors.form %}<div class="mt-alert mt-alert-error" role="alert">{{ errors.form }}</div>{% endif %}
+            {% if errors.form %}<div class="mt-alert mt-alert-error" role="alert">{{ render_icon("alert", 20) }}<span>{{ errors.form }}</span></div>{% endif %}
 
             <form method="post" action="{{ url_for('journal.checkin') }}" class="jr-form" id="checkin-form" novalidate>
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -61,10 +52,10 @@
                     <legend><span class="jr-today-tag">Today</span> How are you feeling right now?</legend>
                     <div class="jr-mood-grid">
                         {% for level in [5, 4, 3, 2, 1] %}
-                        <label class="jr-mood">
+                        <label class="jr-mood" style="--fill: var(--mood-{{ level }})">
                             <input type="radio" name="mood" value="{{ level }}" required {% if form.mood == level|string %}checked{% endif %}>
                             <span class="jr-mood-inner">
-                                {{ mood_face(level, 46) }}
+                                {{ line_face(level, 48) }}
                                 <span class="jr-mood-label">{{ mood_labels[level] }}</span>
                             </span>
                         </label>
@@ -107,7 +98,7 @@
                     <ul class="jr-today-list">
                         {% for c in today_cards %}
                         <li>
-                            {{ mood_face(c.entry.mood_score, 28) }}
+                            {{ line_face(c.entry.mood_score, 30) }}
                             <span><strong>{{ c.entry.mood_label }}</strong> at {{ c.when.strftime('%I:%M %p').lstrip('0') }}</span>
                             <a href="{{ url_for('journal.edit', id=c.entry.id) }}">Edit</a>
                         </li>
@@ -119,7 +110,7 @@
                 <div class="jr-week" aria-label="Check-ins this week">
                     {% for d in week %}
                     <span class="{% if d.done %}is-done{% endif %} {% if d.is_today %}is-today{% endif %}">
-                        <i aria-hidden="true">{% if d.done %}✓{% endif %}</i>
+                        <i aria-hidden="true">{% if d.done %}{{ render_icon("check", 16) }}{% endif %}</i>
                         {{ d.date.strftime('%a')[0] }}
                         <span class="mt-sr">{{ d.date.strftime('%A') }}: {{ 'checked in' if d.done else 'no check-in' }}</span>
                     </span>
@@ -151,8 +142,8 @@
         <div class="jr-entry-grid">
             {% for c in cards %}
             <article class="mt-card jr-entry" id="entry-{{ c.entry.id }}">
-                <div class="jr-entry-mood">
-                    {{ mood_face(c.entry.mood_score, 44) }}
+                <div class="jr-entry-mood" style="--fill: var(--mood-{{ c.entry.mood_score }})">
+                    {{ line_face(c.entry.mood_score, 44) }}
                     <span>{{ c.entry.mood_label }}</span>
                 </div>
                 <div class="jr-entry-body">
@@ -179,7 +170,7 @@
         </div>
         {% else %}
         <div class="mt-card mt-empty">
-            {{ mood_face(3, 56) }}
+            {{ line_face(3, 64) }}
             <h3>Your journal is waiting for its first page</h3>
             <p>Pick a mood above and save your first check-in. A single word is a perfectly good start.</p>
             <a href="#checkin-form" class="mt-btn mt-btn-primary">Start a check-in</a>
