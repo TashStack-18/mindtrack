@@ -123,3 +123,13 @@ def test_journal_unauthorized_access(client, auth_client, app):
 
     response = client.get(f'/journal/{entry_id}')
     assert response.status_code == 404
+
+
+def test_journal_edit_form_prefills_decrypted_content(auth_client, app):
+    auth_client.post('/journal/create', data={'title': 'T', 'content': 'Secret body text', 'mood': '3'})
+    with app.app_context():
+        entry_id = JournalEntry.query.first().id
+
+    response = auth_client.get(f'/journal/{entry_id}/edit')
+    assert response.status_code == 200
+    assert b'Secret body text' in response.data
