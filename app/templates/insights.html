@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from 'macros/mood.html' import mood_face, mood_face_defs %}
+{% from 'macros/mood.html' import line_face %}
 
 {% block title %}Insights - MindTrack{% endblock %}
 
@@ -10,7 +10,6 @@
 {% block content %}
 {% set s = view.stats %}
 {% set p = view.period %}
-{{ mood_face_defs() }}
 <div class="mt-page">
     <header class="mt-page-head">
         <div class="mt-page-title">
@@ -29,7 +28,7 @@
 
     {% if total_entries == 0 %}
     <div class="mt-card mt-empty">
-        {{ mood_face(3, 56) }}
+        {{ line_face(3, 64) }}
         <h3>Nothing to notice yet, and that's okay</h3>
         <p>Insights are built only from your own check-ins. Once you've logged a few moods, patterns will start to show up here.</p>
         <a href="{{ url_for('journal.index') }}" class="mt-btn mt-btn-primary">Go to your journal</a>
@@ -44,7 +43,7 @@
             <span class="in-stat-label">{{ render_icon("sparkles", 16) }} Most recorded mood</span>
             {% if view.count %}
                 <div class="in-stat-main">
-                    {{ mood_face({'Great': 5, 'Good': 4, 'Okay': 3, 'Low': 2, 'Very Low': 1}[s.top_moods[0]], 40) }}
+                    {{ line_face({'Great': 5, 'Good': 4, 'Okay': 3, 'Low': 2, 'Very Low': 1}[s.top_moods[0]], 40) }}
                     <strong>{{ s.top_moods|join(' & ') }}</strong>
                 </div>
                 <small>{{ s.top_mood_count }} of {{ s.count }} check-ins</small>
@@ -57,7 +56,7 @@
                 <div class="in-stat-main"><strong>{{ s.average }}</strong><span class="in-stat-unit">/ 5 · around {{ s.average_label }}</span></div>
                 {% if s.average_change is defined %}
                     <small class="in-change {{ 'is-up' if s.average_change > 0 else 'is-down' if s.average_change < 0 else '' }}">
-                        {% if s.average_change > 0 %}▲ {{ s.average_change }}{% elif s.average_change < 0 %}▼ {{ -s.average_change }}{% else %}No change{% endif %}
+                        {% if s.average_change > 0 %}{{ render_icon("trend-up", 18) }} Up {{ s.average_change }}{% elif s.average_change < 0 %}{{ render_icon("trend-down", 18) }} Down {{ -s.average_change }}{% else %}No change{% endif %}
                         vs previous {{ p.days }} days ({{ s.previous_average }})
                     </small>
                 {% elif p.prev_first %}
@@ -69,7 +68,7 @@
         </article>
 
         <article class="mt-card in-stat">
-            <span class="in-stat-label">♡ Good moments</span>
+            <span class="in-stat-label">{{ render_icon("heart", 16) }} Good moments</span>
             {% if view.count %}
                 <div class="in-stat-main"><strong>{{ s.good_count }}</strong><span class="in-stat-unit">of {{ s.count }} were Good or Great</span></div>
                 <div class="in-meter" role="img" aria-label="{{ s.good_count }} of {{ s.count }} check-ins were Good or Great"><span style="width: {{ (100 * s.good_count / s.count)|round|int }}%"></span></div>
